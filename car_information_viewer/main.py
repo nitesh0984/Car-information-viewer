@@ -17,13 +17,12 @@ class Car(BaseModel):
     sold:Literal['Africa','Antartica','Asia','Europe','North America','South America']
 
 class Car_update(BaseModel):
-    id: Optional[str]=Field(Default=None)
     Make:Optional[str] = Field(default=None)
-    Model:Optional[str] =Field(Default=None)
-    Year:Optional[int] = Field(Default=None)
-    Price:Optional[float] = Field(Default=None)
-    Engine:Optional[str] = Field(Default=None)
-    autonomous:Optional[bool]= Field(Default=None)
+    Model:Optional[str] =Field(default=None)
+    Year:Optional[int] = Field(default=None)
+    Price:Optional[float] = Field(default=None)
+    Engine:Optional[str] = Field(default=None)
+    autonomous:Optional[bool]= Field(default=None)
     sold:Optional[Literal['Africa','Antartica','Asia','Europe','North America','South America']]=Field(default=None)
 
 def get_data():
@@ -52,7 +51,23 @@ async def create_car(car:Car):
 async def update(car_id:str,car_update:Car_update):
     data=get_data()
     if car_id not in data:
-        raise HTTPException(staus_code=404,detail="Data not found")
+        raise HTTPException(status_code=404,detail="Data not found")
+    
+    existing_data=data[car_id]
+    updated_data=car_update.model_dump(exclude_unset=True)
+    for key,value in updated_data.items():
+        existing_data[key]=value
+    
+    existing_data['id']=car_id
+
+    obj=Car(**existing_data)
+
+    data[car_id]=obj.model_dump(exclude=['id'])
+    save_data(data)
+
+    return JSONResponse(status_code=200,content="car data updated")
+
+    
     
 
 
