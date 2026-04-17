@@ -67,7 +67,21 @@ async def update(car_id:str,car_update:Car_update):
 
     return JSONResponse(status_code=200,content="car data updated")
 
-    
+@app.delete("/delete/{car_id}")
+def delete_car_items(car_id):
+    data=get_data()
+    if car_id not in data:
+        raise HTTPException(status_code=404,detail="data not found")
+    del data[car_id]
+
+    save_data(data)
+    return JSONResponse(status_code=200,content="Data deleted")
+
+
+   
+
+
+
     
 
 
